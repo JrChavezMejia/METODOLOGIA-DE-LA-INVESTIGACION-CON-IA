@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo de Investigación Paso a Paso</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #004080;
+      --primary-dark: #003060;
+      --secondary: #e0e0e0;
+      --secondary-dark: #c0c0c0;
+      --accent: #4caf50;
+      --light: #f4f4f4;
+      --dark: #333;
+      --white: #fff;
+      --border: #ccc;
+      --shadow: rgba(0,0,0,0.1);
+      --success: #28a745;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      background: linear-gradient(to right, var(--primary), var(--primary-dark));
+      color: var(--white);
+      padding: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      position: relative;
+      border-bottom: 5px solid var(--accent);
+    }
+    
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    
+    header p {
+      font-size: 1.2rem;
+      max-width: 800px;
+      margin: 0 auto;
+      opacity: 0.9;
+    }
+    
+    .author {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.2);
+      padding: 8px 15px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+    }
+    
+    .progress-container {
+      background: var(--white);
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px auto;
+      box-shadow: 0 2px 4px var(--shadow);
+      max-width: 900px;
+    }
+    
+    .progress-bar {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+    }
+    
+    .progress-bar::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--secondary);
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+    
+    .progress-step {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--dark);
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 3px solid var(--white);
+    }
+    
+    .progress-step.active {
+      background: var(--primary);
+      color: var(--white);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 4px rgba(0,64,128,0.2);
+    }
+    
+    .progress-step.completed {
+      background: var(--success);
+      color: var(--white);
+    }
+    
+    .step-content {
+      display: none;
+      background: var(--white);
+      border-radius: 8px;
+      padding: 30px;
+      margin: 25px 0;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      border-left: 4px solid var(--primary);
+    }
+    
+    .step-content.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    h2 {
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--secondary);
+      font-size: 1.8rem;
+    }
+    
+    h3 {
+      color: var(--primary-dark);
+      margin: 20px 0 10px;
+      font-size: 1.3rem;
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0,64,128,0.1);
+    }
+    
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 25px;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      margin-right: 10px;
+      margin-top: 5px;
+    }
+    
+    .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .btn i {
+      margin-right: 8px;
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--primary);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--secondary-dark);
+    }
+    
+    .btn-success {
+      background: var(--success);
+    }
+    
+    .btn-success:hover {
+      background: #218838;
+    }
+    
+    .links-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fafafa;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    
+    .link-item {
+      background: #e9f0ff;
+      padding: 8px 15px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      font-size: 0.9rem;
+      transition: transform 0.2s ease;
+      text-decoration: none;
+      color: var(--primary);
+    }
+    
+    .link-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      background: #d6e4ff;
+    }
+    
+    .link-item i {
+      margin-right: 8px;
+    }
+    
+    .teoria-item {
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 8px;
+      background: #fafafa;
+      position: relative;
+    }
+    
+    .teoria-item .btn-remove {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #ff6b6b;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+    }
+    
+    .teoria-item .btn-remove:hover {
+      background: #ff5252;
+    }
+    
+    .generated-content {
+      background: #f0f7ff;
+      border-left: 4px solid var(--primary);
+      padding: 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+    
+    .generated-title {
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    
+    .action-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .download-section {
+      text-align: center;
+      margin: 30px 0;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      border-radius: 6px;
+      background: var(--success);
+      color: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      z-index: 1000;
+      transform: translateX(200%);
+      transition: transform 0.4s ease;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .notification i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+    
+    @media (max-width: 768px) {
+      .progress-step {
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
+      }
+      
+      .step-content {
+        padding: 20px;
+      }
+      
+      h2 {
+        font-size: 1.5rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .action-buttons .btn {
+        width: 100%;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="author">Dr. José Rodolfo Chávez Mejía</div>
+    <h1>Modelo de Investigación Paso a Paso</h1>
+    <p>Sigue cada paso para estructurar tu estudio de manera sistemática y profesional</p>
+  </header>
+  
+  <div class="container">
+    <div class="progress-container">
+      <div class="progress-bar">
+        <div class="progress-step active" data-step="1">1</div>
+        <div class="progress-step" data-step="2">2</div>
+        <div class="progress-step" data-step="3">3</div>
+        <div class="progress-step" data-step="4">4</div>
+        <div class="progress-step" data-step="5">5</div>
+      </div>
+    </div>
+    
+    <!-- Paso 1 -->
+    <section class="step-content active" id="step1">
+      <h2><i class="fas fa-stethoscope"></i> Paso 1: Diagnóstico de Problemas</h2>
+      <p>Identifica y enumera los problemas encontrados en el contexto de investigación (empresa, municipio, país, etc.):</p>
+      
+      <div class="form-group">
+        <label for="diagnostico">Problemas identificados:</label>
+        <textarea id="diagnostico" placeholder="Ejemplo:
+1. Baja productividad en el departamento de ventas
+2. Altos índices de rotación de personal
+3. Deficiente comunicación interna
+4. Falta de capacitación técnica"></textarea>
+      </div>
+      
+      <div class="form-group">
+        <button class="btn btn-secondary" onclick="seleccionarDiagnostico()">
+          <i class="fas fa-check"></i> Seleccionar todo
+        </button>
+        <a href="https://chatgpt.com/g/g-6827765e88108191b90c5e002a87d93e-teorias-que-pueden-resolver-problemas" target="_blank" class="btn">
+          <i class="fas fa-external-link-alt"></i> Buscar teorías en GPT
+        </a>
+      </div>
+      
+      <div class="action-buttons">
+        <div></div>
+        <button class="btn btn-success" onclick="goToStep(2)">
+          Siguiente <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+    
+    <!-- Paso 2 -->
+    <section class="step-content" id="step2">
+      <h2><i class="fas fa-book"></i> Paso 2: Marco Teórico Inicial</h2>
+      <p>Agrega cada teoría por separado y busca en las fuentes académicas recomendadas:</p>
+      
+      <div id="teorias-container"></div>
+      
+      <div class="form-group">
+        <button class="btn" onclick="agregarTeoria()">
+          <i class="fas fa-plus"></i> Agregar teoría
+        </button>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn btn-secondary" onclick="goToStep(1)">
+          <i class="fas fa-arrow-left"></i> Anterior
+        </button>
+        <button class="btn btn-success" onclick="goToStep(3)">
+          Siguiente <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+    
+    <!-- Paso 3 -->
+    <section class="step-content" id="step3">
+      <h2><i class="fas fa-users"></i> Paso 3: Sujetos, Contexto y Tipo de Investigación</h2>
+      
+      <div class="form-group">
+        <label for="sujetos">Sujetos de estudio:</label>
+        <input type="text" id="sujetos" placeholder="Ej. empleados de una empresa, estudiantes universitarios...">
+      </div>
+      
+      <div class="form-group">
+        <label for="contexto">Contexto de estudio:</label>
+        <input type="text" id="contexto" placeholder="Ej. municipio X, sector educativo, industria manufacturera...">
+      </div>
+      
+      <div class="form-group">
+        <label for="tipo">Tipo de investigación:</label>
+        <select id="tipo">
+          <option value="descriptiva">Descriptiva</option>
+          <option value="correlacional">Correlacional</option>
+          <option value="explicativa">Explicativa</option>
+          <option value="exploratoria">Exploratoria</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <button class="btn" onclick="generarTema()">
+          <i class="fas fa-magic"></i> Generar Tema
+        </button>
+      </div>
+      
+      <div class="generated-content">
+        <div class="generated-title">Tema de investigación generado:</div>
+        <div id="tema">Completa los campos y haz clic en "Generar Tema"</div>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn btn-secondary" onclick="goToStep(2)">
+          <i class="fas fa-arrow-left"></i> Anterior
+        </button>
+        <button class="btn btn-success" onclick="goToStep(4)">
+          Siguiente <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+    
+    <!-- Paso 4 -->
+    <section class="step-content" id="step4">
+      <h2><i class="fas fa-question-circle"></i> Paso 4: Pregunta, Objetivo e Hipótesis</h2>
+      
+      <div class="form-group">
+        <label for="pregunta-investigacion">Pregunta de Investigación:</label>
+        <textarea id="pregunta-investigacion" placeholder="Se generará automáticamente..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="objetivo-general">Objetivo General:</label>
+        <textarea id="objetivo-general" placeholder="Se generará automáticamente..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="hipotesis">Hipótesis:</label>
+        <textarea id="hipotesis" placeholder="Se generará automáticamente..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <button class="btn" onclick="generarPreguntaObjHip()">
+          <i class="fas fa-cogs"></i> Generar PI, Objetivo e Hipótesis
+        </button>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn btn-secondary" onclick="goToStep(3)">
+          <i class="fas fa-arrow-left"></i> Anterior
+        </button>
+        <button class="btn btn-success" onclick="goToStep(5)">
+          Siguiente <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+    
+    <!-- Paso 5 -->
+    <section class="step-content" id="step5">
+      <h2><i class="fas fa-sitemap"></i> Paso 5: Marco Teórico Conceptual y Contextual</h2>
+      
+      <div class="form-group">
+        <p>Para estructurar tu marco teórico, utiliza este recurso:</p>
+        <a href="https://chatgpt.com/g/g-68279e8792ec8191abf9abcff326791e-estructura-de-las-teorias" target="_blank" class="btn">
+          <i class="fas fa-external-link-alt"></i> Estructura de las teorías
+        </a>
+      </div>
+      
+      <div class="form-group">
+        <label for="marco-teorico">Desarrollo del Marco Teórico:</label>
+        <textarea id="marco-teorico" placeholder="Desarrolla aquí el marco teórico integrando aspectos conceptuales y contextuales..."></textarea>
+      </div>
+      
+      <h3><i class="fas fa-table"></i> Operacionalización de Variables</h3>
+      <div class="form-group">
+        <p>Para generar el cuadro de operacionalización de variables, utiliza el siguiente recurso de GPT:</p>
+        <a href="https://chatgpt.com/g/g-6827aca6c5f481919692a10052a794fd-operacionalizacion-de-la-hipotesis" target="_blank" class="btn">
+          <i class="fas fa-external-link-alt"></i> Operationalización de la hipótesis
+        </a>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn btn-secondary" onclick="goToStep(4)">
+          <i class="fas fa-arrow-left"></i> Anterior
+        </button>
+        <button class="btn btn-success" onclick="mostrarNotificacion('¡Investigación completada con éxito!')">
+          <i class="fas fa-check"></i> Finalizar
+        </button>
+      </div>
+    </section>
+    
+    <div class="download-section">
+      <a href="#" class="btn btn-secondary">
+        <i class="fas fa-download"></i> Descargar modelo completo en Word
+      </a>
+    </div>
+  </div>
+  
+  <div class="notification" id="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notification-text">Operación completada con éxito</span>
+  </div>
+
+  <script>
+    // Función para navegar entre pasos
+    function goToStep(step) {
+      // Ocultar todos los pasos
+      document.querySelectorAll('.step-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      // Mostrar el paso seleccionado
+      document.getElementById(`step${step}`).classList.add('active');
+      
+      // Actualizar la barra de progreso
+      document.querySelectorAll('.progress-step').forEach((el, index) => {
+        const stepNumber = index + 1;
+        el.classList.remove('active', 'completed');
+        
+        if (stepNumber === step) {
+          el.classList.add('active');
+        } else if (stepNumber < step) {
+          el.classList.add('completed');
+        }
+      });
+      
+      // Desplazar al inicio de la sección
+      document.getElementById(`step${step}`).scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Función para mostrar notificaciones
+    function mostrarNotificacion(mensaje) {
+      const notificacion = document.getElementById('notification');
+      const texto = document.getElementById('notification-text');
+      
+      texto.textContent = mensaje;
+      notificacion.classList.add('show');
+      
+      setTimeout(() => {
+        notificacion.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Función para seleccionar todo el texto en el diagnóstico
+    function seleccionarDiagnostico() {
+      const ta = document.getElementById('diagnostico');
+      ta.focus();
+      ta.select();
+      mostrarNotificacion('Texto seleccionado para copiar');
+    }
+    
+    // Función para agregar una nueva teoría
+    function agregarTeoria() {
+      const c = document.getElementById('teorias-container');
+      const d = document.createElement('div');
+      d.className = 'teoria-item';
+      d.innerHTML = `
+        <button class="btn-remove" onclick="eliminarTeoria(this)">×</button>
+        <textarea placeholder="Describe la teoría..."></textarea>
+        <div class="links-container"></div>
+        <button class="btn" onclick="generarEnlaces(this)">
+          <i class="fas fa-link"></i> Generar enlaces de búsqueda
+        </button>
+      `;
+      c.appendChild(d);
+      mostrarNotificacion('Nueva teoría añadida');
+    }
+    
+    // Función para eliminar una teoría
+    function eliminarTeoria(btn) {
+      btn.closest('.teoria-item').remove();
+      mostrarNotificacion('Teoría eliminada');
+    }
+    
+    // Función para generar enlaces de búsqueda
+    function generarEnlaces(btn) {
+      const fuentes = [
+        {name: 'Google Scholar', url: 'https://scholar.google.com/scholar?q=', icon: 'fas fa-graduation-cap'},
+        {name: 'WorldCat', url: 'https://www.worldcat.org/search?q=', icon: 'fas fa-book'},
+        {name: 'Dialnet', url: 'https://dialnet.unirioja.es/simpleBuscar.do?query=', icon: 'fas fa-database'},
+        {name: 'Redalyc', url: 'https://www.redalyc.org/busqueda.html?texto=', icon: 'fas fa-globe-americas'},
+        {name: 'SciELO', url: 'https://www.scielo.org/search/?q=', icon: 'fas fa-microscope'},
+        {name: 'JSTOR', url: 'https://www.jstor.org/action/doBasicSearch?Query=', icon: 'fas fa-archive'},
+        {name: 'DOAB', url: 'https://www.doabooks.org/search?query=', icon: 'fas fa-book-open'},
+        {name: 'ResearchGate', url: 'https://www.researchgate.net/search?q=', icon: 'fas fa-users'},
+        {name: 'Academia.edu', url: 'https://www.academia.edu/search?q=', icon: 'fas fa-university'},
+        {name: 'Springer', url: 'https://link.springer.com/search?query=', icon: 'fas fa-paper-plane'},
+        {name: 'Wiley', url: 'https://onlinelibrary.wiley.com/action/doSearch?AllField=', icon: 'fas fa-book-reader'},
+        {name: 'Google Books', url: 'https://books.google.com/ngrams/graph?content=', icon: 'fab fa-google'}
+      ];
+      
+      const div = btn.parentElement;
+      const txt = div.querySelector('textarea').value.trim();
+      
+      if (!txt) {
+        mostrarNotificacion('Ingresa una teoría primero');
+        return;
+      }
+      
+      const lc = div.querySelector('.links-container');
+      lc.innerHTML = '';
+      
+      fuentes.forEach(fuente => {
+        const a = document.createElement('a');
+        a.className = 'link-item';
+        a.href = fuente.url + encodeURIComponent(txt);
+        a.target = '_blank';
+        a.innerHTML = `<i class="${fuente.icon}"></i>${fuente.name}`;
+        lc.appendChild(a);
+      });
+      
+      mostrarNotificacion('Enlaces generados');
+    }
+    
+    // Función para generar el tema de investigación
+    function generarTema() {
+      const teorias = Array.from(document.querySelectorAll('#teorias-container textarea'))
+        .map(t => t.value.trim())
+        .filter(v => v);
+      
+      const sujetos = document.getElementById('sujetos').value.trim();
+      const contexto = document.getElementById('contexto').value.trim();
+      const tipo = document.getElementById('tipo').value;
+      
+      if (!sujetos || !contexto) {
+        mostrarNotificacion('Completa sujetos y contexto para generar el tema');
+        return;
+      }
+      
+      // Función para conjunciones
+      function conjuncion(palabra) {
+        return /^[iIáÁ]/.test(palabra) ? ' e ' : ' y ';
+      }
+      
+      let tema = '';
+      
+      if (tipo === 'descriptiva') {
+        if (teorias.length === 0) {
+          tema = `${sujetos} de ${contexto}`;
+        } else if (teorias.length === 1) {
+          tema = `"${teorias[0]}" en ${sujetos} de ${contexto}`;
+        } else {
+          tema = teorias.map(t => `"${t}"`).join(conjuncion(teorias[1]));
+          tema += ` en ${sujetos} de ${contexto}`;
+        }
+      } else {
+        // Correlacional, explicativa o exploratoria
+        if (teorias.length >= 2) {
+          tema = `Relación entre "${teorias[0]}"${conjuncion(teorias[1])}"${teorias[1]}"`;
+          if (teorias.length >= 3) {
+            tema += ` y su impacto en "${teorias[2]}"`;
+          }
+          tema += ` en ${sujetos} de ${contexto}`;
+        } else if (teorias.length === 1) {
+          tema = `"${teorias[0]}" en ${sujetos} de ${contexto}`;
+        } else {
+          tema = `${sujetos} de ${contexto}`;
+        }
+      }
+      
+      document.getElementById('tema').textContent = tema;
+      mostrarNotificacion('Tema generado con éxito');
+    }
+    
+    // Función para generar Pregunta, Objetivo e Hipótesis
+    function generarPreguntaObjHip() {
+      const teorias = Array.from(document.querySelectorAll('#teorias-container textarea'))
+        .map(t => t.value.trim())
+        .filter(v => v);
+      
+      const sujetos = document.getElementById('sujetos').value.trim();
+      const contexto = document.getElementById('contexto').value.trim();
+      const tipo = document.getElementById('tipo').value;
+      
+      if (!teorias.length || !sujetos || !contexto) {
+        mostrarNotificacion('Completa teorías, sujetos y contexto');
+        return;
+      }
+      
+      // Pregunta de investigación
+      let pi = '';
+      if (tipo === 'descriptiva') {
+        pi = `¿Cuáles son las características de ${teorias.join(' y ')} en ${sujetos} de ${contexto}?`;
+      } else if (tipo === 'correlacional') {
+        pi = `¿Existe una relación entre ${teorias[0]} y ${teorias[1]} en ${sujetos} de ${contexto}?`;
+      } else if (tipo === 'explicativa') {
+        pi = `¿Qué factores explican ${teorias[0]} en ${sujetos} de ${contexto}?`;
+      } else {
+        pi = `¿Cómo se manifiesta ${teorias[0]} en ${sujetos} de ${contexto}?`;
+      }
+      
+      // Objetivo General
+      let og = '';
+      if (tipo === 'descriptiva') {
+        og = `Describir ${teorias.join(' y ')} en ${sujetos} de ${contexto}.`;
+      } else if (tipo === 'correlacional') {
+        og = `Analizar la relación entre ${teorias[0]} y ${teorias[1]} en ${sujetos} de ${contexto}.`;
+      } else if (tipo === 'explicativa') {
+        og = `Explicar los factores determinantes de ${teorias[0]} en ${sujetos} de ${contexto}.`;
+      } else {
+        og = `Explorar las manifestaciones de ${teorias[0]} en ${sujetos} de ${contexto}.`;
+      }
+      
+      // Hipótesis
+      let hip = '';
+      if (tipo === 'descriptiva') {
+        hip = `Se espera identificar las características fundamentales de ${teorias.join(' y ')} en ${sujetos} de ${contexto}.`;
+      } else if (tipo === 'correlacional') {
+        hip = `Se espera encontrar una correlación significativa entre ${teorias[0]} y ${teorias[1]} en ${sujetos} de ${contexto}.`;
+      } else if (tipo === 'explicativa') {
+        hip = `Se postula que factores como X, Y y Z explican significativamente ${teorias[0]} en ${sujetos} de ${contexto}.`;
+      } else {
+        hip = `Se anticipa que ${teorias[0]} se manifiesta de manera diversa en ${sujetos} de ${contexto}, dependiendo de factores contextuales.`;
+      }
+      
+      document.getElementById('pregunta-investigacion').value = pi;
+      document.getElementById('objetivo-general').value = og;
+      document.getElementById('hipotesis').value = hip;
+      mostrarNotificacion('Contenido generado con éxito');
+    }
+    
+    // Inicializar con una teoría
+    window.onload = function() {
+      agregarTeoria();
+    };
+  </script>
+</body>
+</html>
